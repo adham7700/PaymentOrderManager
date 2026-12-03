@@ -62,6 +62,7 @@ export function createApp(io = null) {
   const corsOrigin = getCorsOrigin();
   const safeIo = io || { emit: () => {} };
 
+  app.set("etag", false);
   app.use(express.json());
   app.use(
     cors({
@@ -70,6 +71,12 @@ export function createApp(io = null) {
       allowedHeaders: ["Content-Type", "Authorization"],
     })
   );
+
+  app.use("/api", (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("Vary", "Origin");
+    next();
+  });
 
   app.use((req, _res, next) => {
     req.io = safeIo;
