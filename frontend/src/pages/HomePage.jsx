@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar'
 import toast from 'react-hot-toast'
 import FolderItem from '../components/FolderItem'
 import FilesView from '../components/FilesView'
+import BASE_URL from '../config'
 
 const HomePage = () => {
   const [selectedFolder, setSelectedFolder] = React.useState(null)
@@ -14,7 +15,7 @@ const HomePage = () => {
   const fetchFolders = async ()=>{
     try{
       setloading(true)
-      const res=await axios.get("http://localhost:5000/api/file/folders")
+      const res=await axios.get(`${BASE_URL}/api/file/folders`)
       console.log(res.data)
       setfolders(res.data)
     }catch(err){

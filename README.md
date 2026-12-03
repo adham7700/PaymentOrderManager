@@ -1,66 +1,133 @@
 # 🧾 PaymentOrderManager
-<img width="1366" height="631" alt="screen" src="https://github.com/user-attachments/assets/e13f9b32-972c-427a-a176-f6576e2c925f" />
 
-A full-stack web application for managing payment orders, wallet balance, and financial reports with real-time updates.
+A full-stack **Payment Order, Approval Workflow, Wallet Ledger, and Financial Reporting** web application built with **React**, **Node.js**, **Express.js**, **MongoDB**, and **Socket.io**—designed to digitize manual paper-based payment orders with real-time updates, role-based access control, Arabic RTL printable receipts, and auditable financial tracking.
 
----
-
-## 🚀 Project Overview
-
-PaymentOrderManager is designed to replace manual payment tracking workflows with a digital, automated system.
-
-It provides a structured way to handle:
-- Payment order creation and approval
-- Wallet balance tracking
-- Financial reporting
-- Real-time updates between users
+![Payment Orders Dashboard](./docs/screenshots/dashboard.png)
 
 ---
 
-## 💡 Key Features
+## 🌟 Why This Project Stands Out
 
-- ⚡ Real-time updates using Socket.io  
-- 🔐 Role-based access control (Viewer / Admin / SuperUser)  
-- 💰 Wallet management & transaction history  
-- 📊 Advanced financial reports (A5 printable, Arabic RTL support)  
-- ⚙️ Optimized database queries and performance improvements  
-- 🔑 Secure authentication using JWT  
+Most CRUD demos stop at basic forms. **PaymentOrderManager** models real operational finance controls and production full-stack engineering patterns:
 
----
-
-## 🛠 Tech Stack
-
-**Frontend:** React, TailwindCSS  
-**Backend:** Node.js, Express.js  
-**Database:** MongoDB  
-**Real-time:** Socket.io  
-**Auth:** JWT  
+1. **Real-Time Multi-User Approval Workflow (`Socket.io`)**
+   - When an order is created (`newReceipt`) or approved/reverted (`approvalUpdated`), `Socket.io` pushes the full updated order + line items to every connected client with zero page refresh and updates the browser tab title (`🔔 تم اصدار امر صرف!` / `🔔 الموافقه علي امر صرف!`) so approvers and finance staff never miss an action.
+2. **Role-Based Access Control (RBAC) & Separation of Duties (`JWT` + `bcryptjs`)**
+   - Protected routes enforce both JWT verification (`verifyToken`) and explicit role checks (`allowed(role)`) across three roles (`user`, `admin`, `superUser`):
+     - **`superUser`**: Approves or reverts approval status (`PATCH /api/receipt/:id/approval`).
+     - **`admin`**: Edits/deletes unpurchased orders, executes purchases, tops up or resets the wallet, registers users, and updates passwords.
+     - **`user` (Viewer)**: Views orders, searches receipts, and prints reports without mutating financial state.
+   - Purchased orders are protected from deletion (`403 Cannot delete purchased receipt`) to preserve financial integrity.
+3. **Atomic Sequential Numbering & Wallet Audit Trail**
+   - Uses a dedicated `Counter` collection (`findOneAndUpdate` with `$inc` + `upsert`) to guarantee unique, monotonic receipt numbers (`receiptNumber`).
+   - Toggling a purchase executes coordinated `Wallet`, `History`, and `Receipt` updates via `Promise.all`, while every financial event (`purchase`, `addMoney`, `reset`) is recorded in `History` for full balance reconciliation.
+4. **Indexed Arabic Full-Text Search & RTL Printable Documents**
+   - Configured MongoDB indexes on `itemSchema` (`receiptId`), `receiptSchema` (`date`, `createdAt`, `receiptNumber`), and an Arabic text index (`default_language: "arabic"`) for responsive search across Arabic titles and descriptions.
+   - Generates clean **Arabic RTL printable payment orders** (with itemized quantity/price tables, totals in EGP, and signature blocks) plus **range-based Receipt Reports** and **Wallet Transaction Reports**.
 
 ---
 
 ## 📸 Screenshots
 
-> Add screenshots here (VERY important for recruiters)
+### Live Payment Orders Dashboard & Wallet Control
+![Payment Orders Dashboard](./docs/screenshots/dashboard.png)
 
-Example:
-- Dashboard
-- Payment Orders Page
-- Reports Page
+### Range-Based Financial & Item Breakdown Report
+![Receipt Financial Report](./docs/screenshots/report.png)
+
+### Wallet Ledger & Transaction History Report
+![Wallet Report](./docs/screenshots/wallet-report.png)
 
 ---
 
-## ⚙️ Installation
+## 🏗 Architecture & Tech Stack
 
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, Vite 7, React Router 7, TailwindCSS, DaisyUI, Axios, Lucide Icons, React Hot Toast, Socket.io Client |
+| **Backend** | Node.js (ESM), Express 5, Mongoose, Socket.io, JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, `validator`, `dotenv` |
+| **Database** | MongoDB (`Receipt`, `Item`, `Wallet`, `History`, `Counter`, `User`, `File`, `Category`) |
+
+### Database Schema Overview
+- **`User`**: `firstName`, `lastName`, `email`, `password` (bcrypt-hashed), `role` (`user` | `admin` | `superUser`)
+- **`Receipt`**: `receiptNumber` (unique), `name`, `description`, `amount`, `purchased`, `approvalStatus` (`pending` | `approved` | `rejected`), `date`
+- **`Item`**: `receiptId` (indexed ref to `Receipt`), `count`, `description`, `price`
+- **`Wallet`**: `totalBalance`
+- **`History`**: `receiptId`, `amount`, `type` (`purchase` | `addMoney` | `reset`), `date`
+- **`Counter`**: Atomic sequence counter for receipt numbering
+
+---
+
+## 🔐 Key API Endpoints
+
+### Users (`/api/users`)
+- `POST /api/users/login` — Authenticate and receive JWT + role
+- `POST /api/users/register` — Create user account
+- `POST /api/users/change-password` — Update user password *(JWT + `admin`)*
+- `GET /api/users/` — List users (passwords excluded)
+
+### Receipts & Wallet (`/api/receipt`)
+- `GET /api/receipt/` — Fetch all orders with line items
+- `POST /api/receipt/` — Create order with items & broadcast via Socket.io
+- `GET /api/receipt/search?query=...` — Search by order name or number
+- `GET /api/receipt/report?receipeNumber=...&endNumber=...` — Range report with items & grand total
+- `GET /api/receipt/history` — Wallet transaction audit log
+- `PUT /api/receipt/:id` / `DELETE /api/receipt/:id` — Edit or delete unpurchased order *(JWT + `admin`)*
+- `PATCH /api/receipt/:id/approval` — Toggle approval & emit real-time update *(JWT + `superUser`)*
+- `PATCH /api/receipt/:id/purchase` — Deduct/refund wallet & log history *(JWT + `admin`)*
+- `GET /api/receipt/wallet` / `POST /api/receipt/wallet` / `POST /api/receipt/wallet/reset` — Manage wallet balance *(JWT + `admin`)*
+
+---
+
+## ⚙️ Local Development Setup
+
+### 1. Clone the repository
 ```bash
-# Clone repo
 git clone https://github.com/adham7700/PaymentOrderManager.git
+cd PaymentOrderManager
+```
 
-# Backend
+### 2. Configure & run the Backend
+```bash
 cd backend
 npm install
+cp .env.example .env
+```
+Edit `backend/.env`:
+```env
+url=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<dbname>?retryWrites=true&w=majority
+JWT_SECRET=your_strong_jwt_secret
+FRONTEND_URL=http://localhost:5173
+PORT=5000
+```
+Start the backend:
+```bash
 npm start
+# or for hot reload:
+npm run dev
+```
 
-# Frontend
-cd frontend
+### 3. Configure & run the Frontend
+```bash
+cd ../frontend
 npm install
 npm run dev
+```
+*(Optional: set `VITE_API_URL=http://localhost:5000` in `frontend/.env` when pointing to a custom backend URL.)*
+
+---
+
+## ☁️ Free Cloud Deployment Guide
+
+This project is pre-configured for zero-cost cloud hosting using:
+- **Database:** **MongoDB Atlas** (Free M0 cluster — supports MongoDB Change Streams via `File.watch()`)
+- **Backend (`Express` + `Socket.io`):** **Render** (Free Web Service — supports persistent WebSockets)
+  - Root Directory: `backend`
+  - Build Command: `npm install`
+  - Start Command: `npm start`
+  - Environment Variables: `url`, `JWT_SECRET`, `FRONTEND_URL`
+- **Frontend (`React` + `Vite`):** **Cloudflare Pages** (using `public/_redirects`) or **Vercel** (using `vercel.json`)
+  - Root Directory: `frontend`
+  - Build Command: `npm run build`
+  - Output Directory: `dist`
+  - Environment Variable: `VITE_API_URL` = your live Render backend URL
