@@ -96,8 +96,9 @@ const NavbarR = ({ onAddClick, searchQuery, onSearch, walletRefresh }) => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           
           {/* Logo / Title */}
-          <button onClick={() => navigate('/receipts')} className="text-2xl md:text-3xl font-extrabold text-primary font-mono tracking-tight flex items-center gap-2">
-            Payment Orders
+          <button onClick={() => navigate('/receipts')} className="text-2xl md:text-3xl font-extrabold text-primary font-mono tracking-tight flex items-center gap-2.5">
+            <img src="/logo.svg" alt="Payment Orders logo" className="size-8 md:size-9 rounded-lg shrink-0" />
+            <span>Payment Orders</span>
           </button>
 
           {/* Search Bar */}

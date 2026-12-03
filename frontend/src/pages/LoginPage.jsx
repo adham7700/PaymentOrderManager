@@ -65,7 +65,8 @@ export const LoginPage = () => {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md p-8 space-y-6 bg-base-100 rounded-xl border border-base-300 shadow-xl">
-        <div className="text-center space-y-1">
+        <div className="text-center space-y-2">
+          <img src="/logo.svg" alt="Payment Orders logo" className="size-12 mx-auto rounded-xl shadow-sm" />
           <h2 className="text-3xl font-extrabold text-primary font-mono tracking-tight">
             Login
           </h2>
