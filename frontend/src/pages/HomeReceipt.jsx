@@ -73,7 +73,7 @@ const ReceiptsPage = () => {
 
   // ── Socket ───────────────────────────────────────────────────────
   useEffect(() => {
-    const socket = io(BASE_URL)
+    const socket = io(BASE_URL, { reconnectionAttempts: 3 })
     socket.on('newReceipt', (r) => {
       setReceipt(prev => [r, ...prev])
       document.title = '🔔 تم اصدار امر صرف!'
