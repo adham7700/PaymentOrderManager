@@ -1,7 +1,7 @@
 # 🧾 PaymentOrderManager
 
-- 🌐 **Live Web App:** [https://payment-order-manager-app.vercel.app](https://payment-order-manager-app.vercel.app)
-- ⚙️ **Live Backend API:** [https://payment-order-manager-api.vercel.app/health](https://payment-order-manager-api.vercel.app/health)
+- 🌐 **Live Web App:** <a href="https://payment-order-manager-app.vercel.app" target="_blank" rel="noopener noreferrer">Open Web App</a>
+- ⚙️ **Live Backend API:** <a href="https://payment-order-manager-api.vercel.app/health" target="_blank" rel="noopener noreferrer">Open Backend API</a>
 
 A full-stack **Payment Order, Approval Workflow, Wallet Ledger, and Financial Reporting** web application built with **React**, **Node.js**, **Express.js**, **MongoDB**, and **Socket.io**—designed to digitize manual paper-based payment orders with real-time updates, role-based access control, Arabic RTL printable receipts, and auditable financial tracking.
 
