@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
+    "seed": "node ./Scripts/seedDemo.js",
     "scripter": "node ./Scripts/fileScanner.js"
   },
   "keywords": [],

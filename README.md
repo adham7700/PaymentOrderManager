@@ -6,6 +6,20 @@ A full-stack **Payment Order, Approval Workflow, Wallet Ledger, and Financial Re
 
 ---
 
+## 🔑 Demo Credentials (All 3 Roles)
+
+The login screen includes one-click demo buttons, and the backend automatically seeds these three role accounts (plus sample starter orders & wallet history if the database is empty) unless `ENABLE_DEMO_SEED=false` is set:
+
+| Role | Email | Password | Permissions |
+| :--- | :--- | :--- | :--- |
+| **Admin** (`admin`) | `admin@demo.com` | `Demo@1234` | Create, edit, delete unpurchased orders, mark purchased, manage/reset wallet, register users |
+| **Approver** (`superUser`) | `approver@demo.com` | `Demo@1234` | Approve or revert approval status on payment orders |
+| **Viewer** (`user`) | `viewer@demo.com` | `Demo@1234` | Read-only view of orders, search & financial reports |
+
+> *Tip:* Set `ENABLE_DEMO_SEED=false` in `backend/.env` when running in private production.
+
+---
+
 ## 🌟 Why This Project Stands Out
 
 Most CRUD demos stop at basic forms. **PaymentOrderManager** models real operational finance controls and production full-stack engineering patterns:

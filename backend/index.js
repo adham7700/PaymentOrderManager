@@ -8,6 +8,7 @@ import receiptRoutes from "./routes/receiptsRoutes.js";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import dotenv from "dotenv";
+import { seedDemoData } from "./Scripts/seedDemo.js";
 
 dotenv.config();
 
@@ -19,6 +20,12 @@ if (!url) {
 
 await mongoose.connect(url);
 console.log("Connected to MongoDB");
+
+try {
+  await seedDemoData();
+} catch (err) {
+  console.warn("Demo seed skipped/failed:", err.message);
+}
 
 try {
   const changeStream = File.watch();
