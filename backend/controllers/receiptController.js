@@ -49,16 +49,35 @@ const addReceipt = async (req, res) => {
   }
 };
 
+/**
+ * Fetches all items for a batch of lean receipts in a single indexed query,
+ * avoiding N+1 database round-trips across remote clusters.
+ */
+async function attachItemsToReceipts(receipts) {
+  if (!receipts.length) return [];
+  const receiptIds = receipts.map((r) => r._id);
+  const allItems = await Item.find({ receiptId: { $in: receiptIds } }).lean();
+  const itemsByReceipt = new Map();
+  for (const item of allItems) {
+    const key = String(item.receiptId);
+    let list = itemsByReceipt.get(key);
+    if (!list) {
+      list = [];
+      itemsByReceipt.set(key, list);
+    }
+    list.push(item);
+  }
+  return receipts.map((r) => ({
+    ...r,
+    items: itemsByReceipt.get(String(r._id)) || [],
+  }));
+}
+
 // ── GET all receipts with their items ───────────────────────────────
 const getAllReceipts = async (req, res) => {
   try {
-    const receipts = await Receipt.find().sort({ createdAt: -1 });
-    const receiptsWithItems = await Promise.all(
-      receipts.map(async (r) => {
-        const items = await Item.find({ receiptId: r._id });
-        return { ...r.toObject(), items };
-      })
-    );
+    const receipts = await Receipt.find().sort({ createdAt: -1 }).lean();
+    const receiptsWithItems = await attachItemsToReceipts(receipts);
     res.json(receiptsWithItems);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -251,16 +270,9 @@ const getReceiptReport = async (req, res) => {
     const { receipeNumber, endNumber } = req.query;
     const receipts = await Receipt.find({
       receiptNumber: { $gte: receipeNumber, $lte: endNumber }
-    });
+    }).lean();
 
-    // Populate items for each receipt
-    const receiptsWithItems = await Promise.all(
-      receipts.map(async (r) => {
-        const items = await Item.find({ receiptId: r._id });
-        return { ...r.toObject(), items };
-      })
-    );
-
+    const receiptsWithItems = await attachItemsToReceipts(receipts);
     const sum = receiptsWithItems.reduce((s, x) => s + x.amount, 0);
 
     res.json({ data: receiptsWithItems, totalAmount: sum });
@@ -281,13 +293,8 @@ const searchReceipts = async (req, res) => {
         ],
       };
     }
-    const receipts = await Receipt.find(filter).sort({ date: -1 });
-    const receiptsWithItems = await Promise.all(
-      receipts.map(async (r) => {
-        const items = await Item.find({ receiptId: r._id });
-        return { ...r.toObject(), items };
-      })
-    );
+    const receipts = await Receipt.find(filter).sort({ date: -1 }).lean();
+    const receiptsWithItems = await attachItemsToReceipts(receipts);
     res.json(receiptsWithItems);
   } catch (error) {
     res.status(500).json({ message: error.message });

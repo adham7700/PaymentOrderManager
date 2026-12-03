@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
@@ -35,6 +35,11 @@ export const LoginPage = () => {
     email: '',
     password: '',
   });
+
+  // Pre-warm serverless backend + DB connection while user views login screen
+  useEffect(() => {
+    axios.get(`${BASE_URL}/health`).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

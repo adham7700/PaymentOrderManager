@@ -38,6 +38,8 @@ const FlexButtons = () => {
 
 const ReceiptsPage = () => {
   const [receipt, setReceipt] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(null)
   const [showModal, setShowModal] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [walletRefresh, setWalletRefresh] = useState(0)
@@ -58,21 +60,29 @@ const ReceiptsPage = () => {
     (item.items || []).some(i => i.description?.toLowerCase().includes(searchQuery.toLowerCase()))
   )
 
+  const fetchReceipts = async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const res = await axios.get(`${BASE_URL}/api/receipt/`)
+      setReceipt(res.data)
+    } catch (err) {
+      console.log(err)
+      setLoadError('Failed to connect to the database. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   // ── Fetch ────────────────────────────────────────────────────────
   useEffect(() => {
-    const fetchReceipts = async () => {
-      try {
-        const res = await axios.get(`${BASE_URL}/api/receipt/`)
-        setReceipt(res.data)
-      } catch (err) {
-        console.log(err)
-      }
-    }
+    document.title = 'إدارة أوامر الصرف'
     fetchReceipts()
   }, [])
 
-  // ── Socket ───────────────────────────────────────────────────────
+  // ── Socket (skip on serverless hosts without WebSockets) ─────────
   useEffect(() => {
+    if (BASE_URL.includes('vercel.app')) return
     const socket = io(BASE_URL, { reconnectionAttempts: 3 })
     socket.on('newReceipt', (r) => {
       setReceipt(prev => [r, ...prev])
@@ -82,8 +92,12 @@ const ReceiptsPage = () => {
       setReceipt(prev => prev.map(r => r._id === updated._id ? updated : r))
       document.title = '🔔 الموافقه علي امر صرف!'
     })
-    window.addEventListener('focus', () => { document.title = 'Your App Name' })
-    return () => socket.disconnect()
+    const onFocus = () => { document.title = 'إدارة أوامر الصرف' }
+    window.addEventListener('focus', onFocus)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      socket.disconnect()
+    }
   }, [])
 
   // ── Handlers ─────────────────────────────────────────────────────
@@ -267,7 +281,23 @@ const handleNameChange = (e) => {
       )}
 
       <div className="w-full px-6 mt-6">
-        <PaymentCard receipt={filteredReceipts} onDelete={handleDelete} onUpdate={handleUpdate} />
+        {loading ? (
+          <div className="flex flex-col items-center justify-center gap-3 p-12 bg-base-100 rounded-2xl border border-base-300">
+            <span className="loading loading-spinner loading-lg text-primary" />
+            <p className="text-sm text-base-content/70 font-mono">
+              Connecting to database & loading payment orders...
+            </p>
+          </div>
+        ) : loadError ? (
+          <div className="flex flex-col items-center justify-center gap-3 p-10 bg-base-100 rounded-2xl border border-error/40 text-center">
+            <p className="text-sm text-error">{loadError}</p>
+            <button onClick={fetchReceipts} className="btn btn-sm btn-primary">
+              Retry
+            </button>
+          </div>
+        ) : (
+          <PaymentCard receipt={filteredReceipts} onDelete={handleDelete} onUpdate={handleUpdate} />
+        )}
         
         <FlexButtons />
         {role==='admin'&&(

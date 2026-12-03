@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import filesRoutes from "./routes/filesRoutes.js";
 import usersRoutes from "./routes/usersRoutes.js";
 import receiptRoutes from "./routes/receiptsRoutes.js";
+import User from "./models/user.model.js";
 import { seedDemoData } from "./Scripts/seedDemo.js";
 
 dotenv.config();
@@ -13,7 +14,7 @@ let dbInitPromise = null;
 
 /**
  * Connects once to MongoDB (reusing the cached promise across serverless invocations)
- * and runs idempotent demo seeding when enabled.
+ * and runs fast starter seeding only when the users collection is empty.
  */
 export async function connectDB() {
   if (mongoose.connection.readyState === 1) {
@@ -25,10 +26,18 @@ export async function connectDB() {
       throw new Error("Missing MongoDB connection string in process.env.url (or MONGO_URI).");
     }
     dbInitPromise = (async () => {
-      await mongoose.connect(url);
+      await mongoose.connect(url, {
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 5000,
+      });
       console.log("Connected to MongoDB");
       try {
-        await seedDemoData();
+        if (process.env.ENABLE_DEMO_SEED !== "false") {
+          const userCount = await User.estimatedDocumentCount();
+          if (userCount === 0) {
+            await seedDemoData();
+          }
+        }
       } catch (err) {
         console.warn("Demo seed skipped/failed:", err.message);
       }
