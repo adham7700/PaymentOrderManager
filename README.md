@@ -1,5 +1,8 @@
 # 🧾 PaymentOrderManager
 
+**🌐 Live Frontend:** https://paymentordermanager.pages.dev  
+**⚙️ Live API:** https://payment-order-manager-api.vercel.app
+
 A full-stack **Payment Order, Approval Workflow, Wallet Ledger, and Financial Reporting** web application built with **React**, **Node.js**, **Express.js**, **MongoDB**, and **Socket.io**—designed to digitize manual paper-based payment orders with real-time updates, role-based access control, Arabic RTL printable receipts, and auditable financial tracking.
 
 ![Payment Orders Dashboard](./docs/screenshots/dashboard.png)
